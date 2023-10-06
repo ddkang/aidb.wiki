@@ -1,4 +1,5 @@
 ```python
+############################Setup Phase################################
 from aidb.datasources import AwsS3DataSource
 from aidb.blobindex import ImageBlobIndex
 from aidb.embedding import CohereEmbedding
@@ -33,6 +34,7 @@ each blob entry is embedded and inserted in the vector store
 """
 vector_store.create_index()
 
+############################Inference Phase################################
 
 aidb_engine = AidbEngine(RDBMS_URL)
 
