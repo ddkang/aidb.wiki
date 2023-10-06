@@ -37,7 +37,7 @@ vector_store.create_index()
 
 # inference phase
 
-aidb_engine = AidbEngine(RDBMS_URL)
+aidb_engine = AidbEngine(RDBMS_URL, vector_store)
 
 object_detection_service = GoogleObjectDetectionService(api_key="", url="")
 aidb_engine.register_inference_service(object_detection_services)
