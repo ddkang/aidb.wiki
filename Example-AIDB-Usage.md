@@ -39,7 +39,7 @@ vector_store.create_index()
 
 aidb_engine = AidbEngine(RDBMS_URL)
 
-object_detection_services = GoogleObjectDetectionService(api_key="", url="")
+object_detection_service = GoogleObjectDetectionService(api_key="", url="")
 aidb_engine.register_inference_service(object_detection_services)
 aidb_engine.bind_inference_service(
   "object_detection",
@@ -49,7 +49,7 @@ aidb_engine.bind_inference_service(
   )
 )
 
-object_detection_services = ColorDetectionService(api_key="", url="")
+color_detection_service = ColorDetectionService(api_key="", url="")
 aidb_engine.register_inference_service(object_detection_services)
 aidb_engine.bind_inference_service(
   "color_detection",
