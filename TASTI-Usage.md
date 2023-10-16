@@ -1,4 +1,4 @@
-### To use TASTI to generate proxy score, you need to have a vector database which store embeddings for each blob and a blob mapping table, which map blob keys to vector id (this column should be called blob_id in table).
+### To use TASTI to generate proxy score, you need to have a vector database which store embeddings for each blob and a blob mapping table, which map blob keys to vector id.
 
 ### Initialize TASTI Index
 
