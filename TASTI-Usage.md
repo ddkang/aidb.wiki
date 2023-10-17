@@ -131,9 +131,24 @@ topk_for_all = get_topk_representatives_for_all(top_k = 5)
 
 ## TASTI Engine
 For a given query, we first identify its associated blob tables and map them to the representative and topk tables. If the representative and topk tables are absent from the normal database, TASTI Engine will require a blob mapping table which maps blob keys to vector id and a TASTI Index. The engine then processes the TASTI Index to retrieve for cluster representatives vector IDs and the topk representative IDs and distances for each data record. Finally, these results are saved in the normal database."
-If these two tables exist, 
+
+If these two tables exist, TASTI Engine utilizes them to calculate proxy score per-predicate per data record. The TASTI Engine will initially process all query-related inference services on cluster representative blobs, regardless of whether they meet the specified predicates. After inference, each predicate can be converted to a score. There are two types of filtering condition.
+> One is WHERE expression, like color = ‘blue’, frame > 1000. This can use 0/1 label. We need to change query to format: select IFF(color = ‘blue’, 1, 0) AS score1,  IFF(frame>1000, 1, 0) AS score2. The reason we separate the WHERE condition into several scores rather than as a whole score is that we can get more decentralized distribution of proxy score. 
+
+> (This is not supported yet) Another is aggregation type, such as Having Sum(car=’red’) > 3. It's more suitable to SELECT Sum(car=’red’) AS score3 rather than SELECT IFF(Sum(car=’red’), 1, 0) AS score3. 
+
+TASTI Engine will return per-predicate per-data-record proxy score, these scores can be used to accelerate queries such as aggregation, selection, inference services, etc.
 
 ## Limit Engine
+
+Limit Engine is one downstream query example that use proxy score to accelerate. We combine per-predicate per-data-record proxy score into  
+a singular proxy score for each data record based on the relations between predicates. 
+
+> If predicate_A AND predicate_B, then score = Min(score_A, score_B)
+
+> If predicate_A OR predicate_B, then score = Max(score_A, score_B)
+
+After getting singular proxy score for each data record, we rank data record based on score in descending order. We execute inference service on each data record sequentially until the limit cardinality is reached. This can reduce the invocation of resource-intensive deep learning models.
 
 ## TODO
 - [ ] Add HAVING clause predicate filtering.
