@@ -141,8 +141,7 @@ TASTI Engine will return per-predicate per-data-record proxy score, these scores
 
 ## Limit Engine
 
-Limit Engine is one downstream query example that use proxy score to accelerate. We combine per-predicate per-data-record proxy score into  
-a singular proxy score for each data record based on the relations between predicates. 
+Limit Engine is one downstream query example that use proxy score to accelerate. We combine per-predicate per-data-record proxy score into a singular proxy score for each data record based on the relations between predicates. 
 
 > If predicate_A AND predicate_B, then score = Min(score_A, score_B)
 
@@ -151,6 +150,30 @@ a singular proxy score for each data record based on the relations between predi
 After getting singular proxy score for each data record, we rank data record based on score in descending order. We execute inference service on each data record sequentially until the limit cardinality is reached. This can reduce the invocation of resource-intensive deep learning models.
 
 ### Example usage
+
+The engine will automatically determine whether a query is a "LIMIT" query. If it is, the LIMIT Engine will be executed; otherwise, a full scan will be performed.
+
+#### No representative and topk tables
+```ruby
+from aidb.engine import Engine
+engine = Engine(connection_uri, infer_config, debug, blob_mapping_table_name, tasti_index)
+'''
+*  param connection_uri: the url of connected database 
+*  param infer_config: whether infer config from normal database
+*  param debug: whether in debug mode
+*  param blob_mapping_table_name: a table that map blob keys to vector ids
+*  param tasti_index: initialized tasti index, use to retrieve data for reps and topk tables
+'''
+query = '''SELECT frame, light_1, light_2 FROM lights01 WHERE light_2 = 'green' LIMIT 100;'''
+query_res = engine.execute(query)
+```
+
+#### Exists representative and topk tables
+```ruby
+engine = Engine(connection_uri, infer_config, debug)
+query = '''SELECT frame, light_1, light_2 FROM lights01 WHERE light_2 = 'green' LIMIT 100;'''
+query_res = engine.execute(query)
+```
 
 ## TODO
 - [ ] Add HAVING clause predicate filtering.
