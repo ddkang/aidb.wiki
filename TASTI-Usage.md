@@ -21,7 +21,7 @@ FAISS
 ```ruby
 from aidb.vector_database.faiss_vector_database import FaissVectorDatabase
 data = pd.DataFrame({'id':[], 'values':[]}) # id: vector id, values: embedding value 
-user_database = FaissVectorDatabase(index_path='./vector_database')
+user_database = FaissVectorDatabase(path='./vector_database')
 user_database.create_index(index_name='tasti', embedding_dim=128, recreate_index=True)
 user_database.insert_data(index_name='tasti', data)
 user_database.save_index(index_name='tasti') # this will save index into your local path
@@ -31,7 +31,7 @@ Chroma
 ```ruby
 from aidb.vector_database.chroma_vector_database import ChromaVectorDatabase
 data = pd.DataFrame({'id':[], 'values':[]}) # id: vector id, values: embedding value 
-user_database = ChromaVectorDatabase(index_path='./vector_database')
+user_database = ChromaVectorDatabase(path='./vector_database')
 user_database.create_index(index_name='tasti', recreate_index=True)
 user_database.insert_data(index_name='tasti', data)
 ```
