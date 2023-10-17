@@ -77,3 +77,6 @@ topk_for_all = get_topk_representatives_for_all(top_k = 5)
 ## Limit Engine
 
 ## TODO
+- [ ] Add HAVING clause predicate filtering.
+- [ ] Implement the optimization where the inference services are ordered for a select query with a complex predicate.
+- [ ] Implement control variates for approximate aggregation.
