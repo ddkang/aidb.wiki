@@ -3,7 +3,8 @@ TASTI is an index which is used to generate high-quality proxy scores via semant
 
 We've also designed a limit engine that ranks data records based on their proxy scores. This sequential execution approach conserves resources by reducing the need for frequent deep learning model invocations.
 
-### To use TASTI to generate proxy score, you need to have a vector database which store embeddings for each blob and a blob mapping table, which map blob keys to vector id.
+# Quick Start
+To use TASTI to generate proxy score, you need to have a vector database which store embeddings for each blob and a blob mapping table, which map blob keys to vector id.
 
 ### Initialize TASTI Index
 
@@ -27,3 +28,46 @@ engine = Engine(db_url, debug=False, blob_mapping_table_name=blob_mapping_table_
 *  param blob_mapping_table_name: the blob mapping table
 *  param tasti_index: initialized tasti index
 ```
+
+# Detailed Documentation
+## Supported Vector Database
+A vector database is a specialized database designed to store and efficiently query high-dimensional vectors, enabling rapid retrieval of similar embeddings through Vector Search. Currently, we support three kinds of vector database.
+| Vector Database | Features |
+|----------|----------|
+|  [FAISS](https://github.com/facebookresearch/faiss) |  Fastest. Local vector database. Default to return exact result. Support gpu |
+|[Chroma](https://www.trychroma.com/)  | Local vector database. Using HNSW, doesn't return exact result|
+| [Weaviate](https://weaviate.io/)  | Extremely slow when reading data from database. Online vector database. Doesn't return exact result|
+You can use our interface to initialize vector database and insert data.
+### Example usage
+FAISS 
+```ruby
+from aidb.vector_database.faiss_vector_database import FaissVectorDatabase
+data = pd.DataFrame({'id':[], 'values':[]}) # id: vector id, values: embedding value 
+user_database = FaissVectorDatabase(index_path='./vector_database')
+user_database.create_index(index_name='tasti', embedding_dim=128, recreate_index=True)
+user_database.insert_data(index_name='tasti', data)
+user_database.save_index(index_name='tasti') # this will save index into your local path
+```
+
+Chroma
+```ruby
+from aidb.vector_database.chroma_vector_database import ChromaVectorDatabase
+data = pd.DataFrame({'id':[], 'values':[]}) # id: vector id, values: embedding value 
+user_database = ChromaVectorDatabase(index_path='./vector_database')
+user_database.create_index(index_name='tasti', recreate_index=True)
+user_database.insert_data(index_name='tasti', data)
+```
+
+Weaviate
+```ruby
+url = ''
+api_key = os.environ.get('WEAVIATE_API_KEY')
+weaviate_auth = WeaviateAuth(url, api_key=api_key)
+data = pd.DataFrame({'id':[], 'values':[]}) # id: vector id, values: embedding value 
+user_database = WeaviateVectorDatabase(weaviate_auth)
+user_database.create_index(index_name='tasti', recreate_index=True)
+user_database.insert_data(index_name='tasti', data)
+```
+
+TASTI Index
+TASTI utilizes the FPF algorithm to choose cluster representatives and leverages the Vector Database to identify the closest cluster representatives for each data record
