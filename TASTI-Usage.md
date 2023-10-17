@@ -4,7 +4,64 @@ TASTI is an index which is used to generate high-quality proxy scores via semant
 We've also designed a limit engine that ranks data records based on their proxy scores. This sequential execution approach conserves resources by reducing the need for frequent deep learning model invocations.
 
 # Quick Start
+```ruby
+from multiprocessing import Process
+import numpy as np
+import os
+import pandas as pd
+import time
 
+from aidb.utils.asyncio import asyncio_run
+from aidb.vector_database.faiss_vector_database import FaissVectorDatabase
+from aidb.vector_database.tasti import Tasti
+from tests.inference_service_utils.inference_service_setup import register_inference_services
+from tests.inference_service_utils.http_inference_service_setup import run_server
+from tests.utils import setup_gt_and_aidb_engine
+
+DB_URL = 'sqlite+aiosqlite://'
+async def test_jackson_number_objects(queries):
+
+  dirname = os.path.dirname(__file__)
+  data_dir = os.path.join(dirname, 'tests/data/jackson')
+  p = Process(target=run_server, args=[str(data_dir)])
+  p.start()
+  time.sleep(3)
+
+  # load embeddings, each data record corresponds to one embedding
+  embeddings = np.load('./tests/embeddings.npy')
+  embeddings = list(embeddings)
+  embeddings_list = [embeddings[i] for i in range(0, 15000, 15)]
+  vector_ids = pd.DataFrame({'id': range(1000)})
+  data = pd.DataFrame({'id': range(1000), 'values': embeddings_list})
+
+  # vector database configuration
+  user_database = FaissVectorDatabase(path='./')
+  user_database.create_index(index_name='tasti', embedding_dim=128, recreate_index=True)
+  user_database.insert_data(index_name='tasti', data=data)
+  user_database.save_index(index_name='tasti')
+
+  tasti_index = Tasti(index_name='tasti', vector_ids=vector_ids, vector_database=user_database, nb_buckets=100)
+  blob_mapping_table_name = 'blobs_mapping'
+
+  _, aidb_engine = await setup_gt_and_aidb_engine(DB_URL, data_dir, tasti_index, blob_mapping_table_name)
+
+  register_inference_services(aidb_engine, data_dir)
+
+  for aidb_query in queries:
+    aidb_res = aidb_engine.execute(aidb_query)
+    print(aidb_res)
+
+  p.terminate()
+
+
+if __name__ == '__main__':
+  queries = [
+    '''SELECT * FROM colors02 WHERE frame >= 1000 and colors02.color = 'black' LIMIT 100;''',
+    '''SELECT frame, light_1, light_2 FROM lights01 WHERE light_2 = 'green' LIMIT 100;''',
+    '''SELECT * FROM objects00 WHERE object_name = 'car' OR frame < 1000 LIMIT 100;'''
+  ]
+  asyncio_run(test_jackson_number_objects(queries))
+```
 
 # Detailed Documentation
 ## Supported Vector Database
@@ -80,3 +137,4 @@ topk_for_all = get_topk_representatives_for_all(top_k = 5)
 - [ ] Add HAVING clause predicate filtering.
 - [ ] Implement the optimization where the inference services are ordered for a select query with a complex predicate.
 - [ ] Implement control variates for approximate aggregation.
+- [ ] Add Colab quick start
