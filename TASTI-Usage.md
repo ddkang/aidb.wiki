@@ -150,6 +150,8 @@ a singular proxy score for each data record based on the relations between predi
 
 After getting singular proxy score for each data record, we rank data record based on score in descending order. We execute inference service on each data record sequentially until the limit cardinality is reached. This can reduce the invocation of resource-intensive deep learning models.
 
+### Example usage
+
 ## TODO
 - [ ] Add HAVING clause predicate filtering.
 - [ ] Implement the optimization where the inference services are ordered for a select query with a complex predicate.
