@@ -130,6 +130,8 @@ topk_for_all = get_topk_representatives_for_all(top_k = 5)
 ```
 
 ## TASTI Engine
+For a given query, we first identify its associated blob tables and map them to the representative and topk tables. If the representative and topk tables are absent from the normal database, TASTI Engine will require a blob mapping table which maps blob keys to vector id and a TASTI Index. The engine then processes the TASTI Index to retrieve for cluster representatives vector IDs and the topk representative IDs and distances for each data record. Finally, these results are saved in the normal database."
+If these two tables exist, 
 
 ## Limit Engine
 
