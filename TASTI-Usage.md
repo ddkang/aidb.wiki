@@ -4,7 +4,7 @@ TASTI is an index which is used to generate high-quality proxy scores via semant
 We've also designed a limit engine that ranks data records based on their proxy scores. This sequential execution approach conserves resources by reducing the need for frequent deep learning model invocations.
 
 # Quick Start
-```ruby
+```python
 from multiprocessing import Process
 import numpy as np
 import os
