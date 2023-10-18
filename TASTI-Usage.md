@@ -130,12 +130,18 @@ topk_for_all = get_topk_representatives_for_all(top_k = 5)
 ```
 
 ## TASTI Engine
-For a given query, we first identify its associated blob tables and map them to the representative and topk tables. If the representative and topk tables are absent from the normal database, TASTI Engine will require a blob mapping table which maps blob keys to vector id and a TASTI Index. The engine then processes the TASTI Index to retrieve for cluster representatives vector IDs and the topk representative IDs and distances for each data record. Finally, these results are saved in the normal database."
+For a given query, we first identify its associated blob tables and map them to the representative and topk tables. If the representative and topk tables are absent from the normal database, TASTI Engine will require a blob mapping table which maps blob keys to vector id and a TASTI Index. The engine then processes the TASTI Index to retrieve for cluster representatives vector IDs and the topk representative IDs and distances for each data record. Finally, these results are saved in the normal database. 
 
-If these two tables exist, TASTI Engine utilizes them to calculate proxy score per-predicate per data record. The TASTI Engine will initially process all query-related inference services on cluster representative blobs, regardless of whether they meet the specified predicates. After inference, each predicate can be converted to a score. There are two types of filtering condition.
-> One is WHERE expression, like color = ‘blue’, frame > 1000. This can use 0/1 label. We need to change query to format: select IFF(color = ‘blue’, 1, 0) AS score1,  IFF(frame>1000, 1, 0) AS score2. The reason we separate the WHERE condition into several scores rather than as a whole score is that we can get more decentralized distribution of proxy score. 
+> Blob mapping table: a table contain all the blob key columns and one column named "vector_id". Blob key columns are the primary key columns of blob table. "vector_id" column should have UNIQUE constraint. 
 
-> (This is not supported yet) Another is aggregation type, such as Having Sum(car=’red’) > 3. It's more suitable to SELECT Sum(car=’red’) AS score3 rather than SELECT IFF(Sum(car=’red’), 1, 0) AS score3. 
+> Representative table: same structure as blob mapping table. The data in representative table are cluster representative information and is a subset of the data in blob mapping table. 
+
+> Topk table: one column named "vector_id", 2*k columns named topk_reps_i, topk_dists_i, i = 0, 1, 2 ... k-1. Columns topk_reps_i store nearest k cluster representatives' vector_id, and columns topk_dists_i store corresponding distances to them.
+
+If representative table and topk table exist, TASTI Engine utilizes them to calculate proxy score per-predicate per data record. The TASTI Engine will initially process all query-related inference services on cluster representative blobs, regardless of whether they meet the specified predicates. After inference, each predicate can be converted to a score. There are two types of filtering condition.
+> One is WHERE expression, like color = ‘blue’, frame > 1000. This can use 0/1 label. We need to change query to format: select IIF(color = ‘blue’, 1, 0) AS score1,  IIF(frame>1000, 1, 0) AS score2. The reason we separate the WHERE condition into several scores rather than as a whole score is that we can get more decentralized distribution of proxy score. 
+
+> (This is not supported yet) Another is aggregation type, such as Having Sum(car=’red’) > 3. It's more suitable to SELECT Sum(car=’red’) AS score3 rather than SELECT IIF(Sum(car=’red’), 1, 0) AS score3. 
 
 TASTI Engine will return per-predicate per-data-record proxy score, these scores can be used to accelerate queries such as aggregation, selection, inference services, etc.
 
