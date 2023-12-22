@@ -2,10 +2,10 @@
 User Defined Function is a good extension of sql query, which can significant reduce the data processing effort and memory usage. The defined function can also be a function for ML model execution. 
 
 # Examples
-## Machine Learning Model As a UDF:
+## Using User Defined Function to Execute Machine Learning Model
 This query will execute objects_inference over metadata and return the inference results.
 
-### User defined function:
+### User Defined Function:
 ```python
 async def async_objects_inference(blob_id):
   for service in aidb_engine._config.inference_bindings:
@@ -26,7 +26,7 @@ SELECT objects_inference(frame)
 FROM blobs_00
 ```
 
-## Using User Defined Function as a join condition
+## Using User Defined Function As a Join Condition
 This query will return matched pairs of text and image.
 
 ### User Defined Function
@@ -47,7 +47,7 @@ FROM img_table JOIN text_table ON is_match(img_table.img, text_table.text, 0.5) 
 ```
 
 
-## UDF to reduce data processing effort
+## Using User Defined Function to Reduce Data Processing Effort
 By utilizing SQL queries with UDFs for data filtering, you can bypass the need for coding logical operations and frequently modifying filtering conditions in the code after obtaining the function results.
 
 ### User Defined Function
@@ -67,7 +67,7 @@ FROM table1
 WHERE function1(col2) > 100 AND function2(col3, 2) < 100
 ```
 
-## Do filter on UDF outputs
+## Using User Defined Function Outputs to Do Filter
 If the User Defined Function produces multiple output columns, direct filtering on specific UDF outputs is still feasible by assigning aliases to these outputs.
 
 ### User Defined Function
