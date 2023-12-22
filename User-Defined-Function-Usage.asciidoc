@@ -3,7 +3,7 @@ User Defined Function is a good extension of sql query, which can significant re
 
 # Examples
 ## Machine Learning Model As a UDF:
-This query will execute objects model over metadata and return the inference results.
+This query will execute objects_inference over metadata and return the inference results.
 
 ### User defined function:
 ```python
@@ -26,8 +26,8 @@ SELECT objects_inference(frame)
 FROM blobs_00
 ```
 
-## Using machine learning model as a join condition
-This query will return matched text, img pair.
+## Using User Defined Function as a join condition
+This query will return matched pairs of text and image.
 
 ### User Defined Function
 ```python
@@ -43,12 +43,12 @@ def is_match(img, text, threshold):
 ### Query:
 ```sql
 SELECT img_id, text_id
-FROM img_table JOIN text_table ON is_match(img_table.img, text_table.text) = TRUE
+FROM img_table JOIN text_table ON is_match(img_table.img, text_table.text, 0.5) = TRUE
 ```
 
 
 ## UDF to reduce data processing effort
-You can directly filter data by sql query, which can avoid writing logical operations and changing filtering conditions in code frequently after getting function results.
+By utilizing SQL queries with UDFs for data filtering, you can bypass the need for coding logical operations and frequently modifying filtering conditions in the code after obtaining the function results.
 
 ### User Defined Function
 ```python
@@ -68,7 +68,8 @@ WHERE function1(col2) > 100 AND function2(col3, 2) < 100
 ```
 
 ## Do filter on UDF outputs
-If the UDF has multiple output columns. You can still do filter directly on specific UDF output by assigning aliases for UDF outputs.
+If the User Defined Function produces multiple output columns, direct filtering on specific UDF outputs is still feasible by assigning aliases to these outputs.
+
 ### User Defined Function
 ```python
 # Pseudo code
@@ -87,7 +88,7 @@ WHERE output1 > 100 AND output2 < 100
 # User Defined Function Output Format:
 
 1. No output: we will drop that input row.
-2. Single value, like integer or float number
-3. Multiple rows outputs, using a list of elements (e.g. [1, 2, 3]) or dataframe (e.g. pd.Dataframe({'x': [1, 2, 3]})).
-4. Multiple columns outputs, using a list of tuple (e.g. [(1, 2, 3)] or dataframe (e.g. pd.Dataframe({'x': [1], 'y':[2], 'z':[3]}))
+2. Single value: like integer or float value.
+3. Multiple rows outputs: using a list of elements (e.g. [1, 2, 3]) or dataframe (e.g. pd.Dataframe({'x': [1, 2, 3]})).
+4. Multiple columns outputs: using a list of tuple (e.g. [(1, 2, 3)] or dataframe (e.g. pd.Dataframe({'x': [1], 'y':[2], 'z':[3]}))
 
