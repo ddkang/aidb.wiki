@@ -83,7 +83,7 @@ FROM table1
 WHERE output1 > 100 AND output2 < 100
 ```
 
-## User Defined Function Output Format:
+# User Defined Function Output Format:
 
 1. No output: we will drop that input row.
 2. Single value, like integer or float number
