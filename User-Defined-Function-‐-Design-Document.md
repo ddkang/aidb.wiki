@@ -1,4 +1,5 @@
 # User Defined function
+
 ## Different Queries that contain user defined function
 1. User Defined function in SELECT Clause,
     * SELECT function1(col1, col2) FROM table1
@@ -22,9 +23,10 @@
     * UDF output with alias, the query can do filter directly based on the outputs of the function.
 
 ## Design Logic
-For a query involving User Defined Function, it can be segmented into two distinct parts. The first part is a standard database query, designed to fetch the necessary data from normal db. The second part is a specialized query that selects data from the results produced by executing a User Defined Function, along with any other relevant columns. The specialized query will return user desired results.
-Take query 'SELECT function1(col1, col2) FROM table1 WHERE function2(col3,col4) > 100 AND col5 < 100' as an example.
-
+For a query involving User Defined Function, it can be segmented into two distinct parts. The first part is a standard database query, designed to fetch the necessary data from normal db. The second part is a specialized query that selects data from the results produced by executing a User Defined Function, along with any other relevant columns. The specialized query will return user desired results. Take following query as an example
+```
+SELECT function1(col1, col2) FROM table1 WHERE function2(col3,col4) > 100 AND col5 < 100
+```
 ### Stage 1: Query Parsing
 In the first stage, we need to parse the query. This query will retrieve required data columns, for the example query, the required columns are [col1, col2, col3, col4, col5]. When some column names in a query are identical, the resulting Dataframe will have duplicate column names, leading to ambiguity. To avoid this issue, we assign a unique alias to each selected column such as 'col1 AS col__0, col2 AS col__1 etc.'. 
 Second, we need to extract information for User Defined Function and the specialized query. We also assign a unique alias for each function's output unless to deal the situation that the query using same User designed function multiple times. We construct a mapping for each User Defined Function and the specialized query.
@@ -49,10 +51,28 @@ To avoid excessive memory usage caused by extracting large amounts of data from 
 SELECT col1 AS col__0, col2 AS col__1, col3 AS col__2, col4 AS col__3, col5 AS col__4
 FROM table1
 WHERE col5 < 100
+LIMIT 10000
+OFFSET 0
 ```
 
 ### Stage 3: Executing User Defined Function
-1. Convert query as above, extract mapping relations. For each query, we construct a  {output_index : {function_name:’’,  related column name}}.  {column name: column index in new SELECT clause}
-2. A function to execute user defined function and filter predicate that has OR relation with UDF
-3. Refactor full scan engine, selectively filter input data based on User-Defined Function filtering predicates. (Required for multiple inference query, previous design has an issue that if current inp_query_str doesn’t contain required table, the filter predicate doesn’t work although that columns has been materialized.)
-4. Run the converted query, execute user defined function on the results of converted query based on the extracted mapping relations, return final results.
+Next, the system will execute User Defined Function based on udf mapping. The output column of UDF will be expanded. There are several situations of UDF outputs.
+* Zero output: drop that row.
+* Multiple rows output: expand current row to multiple rows
+* Multiple columns output: expand current column to multiple columns, e.g. for two outputs UDF, function__0 will be expanded to [function__0__0, function__0__1].
+* UDF output with alias, we use defined alias as Dataframe column name.
+
+### Stage 4: Execute Specialized Query Over Dataframe
+After executing User Defined Function, we will get a dataframe to store the result. Then we will execute specialized query. Currently, we use DuckDB to execute query over Dataframe. Based on parameter 'dataframe_sql', the specialized query is as following:
+```
+SELECT function__0
+FROM df
+WHERE function__1 > 100
+```
+The specialized query will return user desired results.
+
+## TODO:
+[ ]. Remove the dependency of DuckDB, use a temp table in normal db to execute specialized query.
+[ ]. Support query with User Defined Function and nested query.
+[ ]. Support nested User Defined Function, e.g. function1(function2(col1), col2)
+[ ]. For multiple inference services required query, we don't support User Defined Function as an intermediate filter predicate.
