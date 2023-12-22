@@ -49,6 +49,7 @@ FROM img_table JOIN text_table ON is_match(img_table.img, text_table.text) = TRU
 
 ## UDF to reduce data processing effort
 You can directly filter data by sql query, which can avoid writing logical operations and changing filtering conditions in code frequently after getting function results.
+
 ### User Defined Function
 ```python
 # Pseudo code
