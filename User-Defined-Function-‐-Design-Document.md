@@ -75,4 +75,4 @@ The specialized query will return user desired results.
 - [ ] Remove the dependency of DuckDB, use a temp table in normal db to execute specialized query.
 - [ ] Support query with User Defined Function and nested query.
 - [ ] Support nested User Defined Function, e.g. function1(function2(col1), col2)
-- [ ] For multiple inference services required query, we don't support User Defined Function as an intermediate filter predicate.
+- [ ] For multiple inference services required query, we don't support User Defined Function as an intermediate filter predicate to filter blob.
